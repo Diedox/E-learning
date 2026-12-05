@@ -6,14 +6,18 @@ import {
   studentProfile,
   studentUnits,
 } from "../../data/student.js";
+import { useAuth } from "../../hooks/useAuth.js";
 
 export default function StudentDashboardPage() {
+  const { profile } = useAuth();
+  const displayName = profile?.full_name?.trim() || studentProfile.name;
+
   return (
     <div className="mx-auto w-full max-w-container-max">
       <header className="mb-xl flex flex-col gap-md md:flex-row md:justify-between">
         <div>
           <h1 className="font-headline-xl text-primary">
-            Hello, {studentProfile.name}
+            Hello, {displayName}
           </h1>
           <p className="text-on-surface-variant">
             Ready to continue your English journey?

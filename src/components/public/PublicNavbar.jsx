@@ -1,4 +1,6 @@
 import { Link } from "react-router-dom";
+import { getDashboardPath } from "../../data/auth.js";
+import { useAuth } from "../../hooks/useAuth.js";
 
 const sectionLinks = [
   { href: "#programa", label: "Programa" },
@@ -7,6 +9,8 @@ const sectionLinks = [
 ];
 
 export default function PublicNavbar() {
+  const { isAuthenticated, role, loading } = useAuth();
+
   return (
     <header className="sticky top-0 z-40 w-full bg-surface shadow-sm">
       <nav aria-label="Navegación pública" className="mx-auto flex w-full max-w-container-max items-center justify-between gap-md px-md py-sm md:px-lg md:py-md">
@@ -25,12 +29,23 @@ export default function PublicNavbar() {
           ))}
         </div>
         <div className="flex items-center gap-md">
-          <Link className="font-label-md text-label-md font-bold text-primary transition-colors hover:text-secondary" to="/login">
-            Iniciar sesión
-          </Link>
-          <Link className="rounded-lg bg-secondary px-md py-sm font-label-md text-label-md font-bold text-on-secondary transition-colors hover:bg-on-secondary-container" to="/login">
-            Comenzar
-          </Link>
+          {!loading && isAuthenticated ? (
+            <Link
+              className="rounded-lg bg-secondary px-md py-sm font-label-md text-label-md font-bold text-on-secondary transition-colors hover:bg-on-secondary-container"
+              to={getDashboardPath(role)}
+            >
+              Ir a mi panel
+            </Link>
+          ) : (
+            <>
+              <Link className="font-label-md text-label-md font-bold text-primary transition-colors hover:text-secondary" to="/login">
+                Iniciar sesión
+              </Link>
+              <Link className="rounded-lg bg-secondary px-md py-sm font-label-md text-label-md font-bold text-on-secondary transition-colors hover:bg-on-secondary-container" to="/login">
+                Comenzar
+              </Link>
+            </>
+          )}
         </div>
       </nav>
     </header>

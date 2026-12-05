@@ -4,15 +4,19 @@ import {
   teacherProfile,
   teacherStats,
 } from "../../data/teacher.js";
+import { useAuth } from "../../hooks/useAuth.js";
 
 export default function TeacherDashboardPage() {
+  const { profile } = useAuth();
+  const displayName = profile?.full_name?.trim() || teacherProfile.name;
+
   return (
     <div className="mx-auto w-full max-w-container-max space-y-xl">
       <header className="flex flex-col gap-md sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-xs font-label-md text-secondary">Portal docente</p>
           <h1 className="font-headline-xl text-primary">
-            Hola, {teacherProfile.name}
+            Hola, {displayName}
           </h1>
           <p className="mt-sm text-on-surface-variant">
             Administra tus lecciones y revisa el progreso de tus estudiantes.

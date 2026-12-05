@@ -24,26 +24,33 @@ export function AuthProvider({ children }) {
       return;
     }
 
-    let { data } = await getProfile(currentUser.id);
+    const fallbackProfile = {
+      id: currentUser.id,
+      email: currentUser.email ?? "",
+      full_name:
+        currentUser.user_metadata?.full_name ??
+        currentUser.user_metadata?.name ??
+        "",
+      avatar_url:
+        currentUser.user_metadata?.avatar_url ??
+        currentUser.user_metadata?.picture ??
+        null,
+      role: currentUser.user_metadata?.role ?? "student",
+    };
 
-    // Reintento único tras 300ms por si el trigger SQL aún está creando el perfil
-    if (!data) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
-      const retry = await getProfile(currentUser.id);
-      data = retry.data;
-    }
+    try {
+      let { data } = await getProfile(currentUser.id);
 
-    if (data) {
-      setProfile(data);
-    } else {
-      // Fallback desde user_metadata si aún no existe fila en profiles
-      setProfile({
-        id: currentUser.id,
-        email: currentUser.email ?? "",
-        full_name: currentUser.user_metadata?.full_name ?? "",
-        avatar_url: currentUser.user_metadata?.avatar_url ?? null,
-        role: currentUser.user_metadata?.role ?? "student",
-      });
+      // Reintento único tras 300ms por si el trigger SQL aún está creando el perfil
+      if (!data) {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        const retry = await getProfile(currentUser.id);
+        data = retry.data;
+      }
+
+      setProfile(data ?? fallbackProfile);
+    } catch {
+      setProfile(fallbackProfile);
     }
   }, []);
 
@@ -51,18 +58,20 @@ export function AuthProvider({ children }) {
     let isMounted = true;
 
     async function initSession() {
-      const { data } = await supabase.auth.getSession();
-      if (!isMounted) return;
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!isMounted) return;
 
-      const initialSession = data.session ?? null;
-      const initialUser = initialSession?.user ?? null;
+        const initialSession = data.session ?? null;
+        const initialUser = initialSession?.user ?? null;
 
-      setSession(initialSession);
-      setUser(initialUser);
-      await loadProfile(initialUser);
-
-      if (isMounted) {
-        setLoading(false);
+        setSession(initialSession);
+        setUser(initialUser);
+        await loadProfile(initialUser);
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
       }
     }
 
